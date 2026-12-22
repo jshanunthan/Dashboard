@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Watford weather</title>
+<body style="background:#12324a;color:#fff;font-family:Helvetica;text-align:center;padding:30px">
+<h1>Watford</h1>
+<div id="now" style="font-size:120px">--</div>
+<div id="days" style="font-size:28px;line-height:2">Loading</div>
+<script>
+function load() {
+  var x = new XMLHttpRequest();
+  x.open("GET", "https://api.open-meteo.com/v1/forecast?latitude=51.66&longitude=-0.40&current_weather=true&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FLondon&forecast_days=4&t=" + new Date().getTime());
+  x.onload = function () {
+    var w = JSON.parse(x.responseText), d = w.daily, s = "", i;
+    document.getElementById("now").innerHTML = Math.round(w.current_weather.temperature) + "&deg;";
+    for (i = 0; i < d.time.length; i++) {
+      s += d.time[i].slice(8) + "/" + d.time[i].slice(5, 7) + ": " +
+        Math.round(d.temperature_2m_max[i]) + "&deg; / " +
+        Math.round(d.temperature_2m_min[i]) + "&deg;, rain " +
+        d.precipitation_probability_max[i] + "%<br>";
+    }
+    document.getElementById("days").innerHTML = s;
+  };
+  x.onerror = function () {
+    document.getElementById("days").innerHTML = "Couldn't update. Check Wi-Fi.";
+  };
+  x.send();
+}
+load();
+setInterval(load, 900000);
+</script>
+</body>
